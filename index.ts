@@ -38,6 +38,7 @@ export default class EmailAdapterAwsSes implements EmailAdapter {
         accessKeyId: this.options.accessKeyId,
         secretAccessKey: this.options.secretAccessKey,
       },
+      requestHandler: { connectionTimeout: 5_000, requestTimeout: 10_000, throwOnRequestTimeout: true },
     });
 
     const emailCommand = new SendEmailCommand({
