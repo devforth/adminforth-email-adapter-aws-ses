@@ -4,6 +4,7 @@ import type { EmailAdapter } from "adminforth";
 
 export default class EmailAdapterAwsSes implements EmailAdapter {
   options: AdapterOptions;
+  private ses?: SESClient;
 
   constructor(options: AdapterOptions) {
     this.options = options;
@@ -32,7 +33,7 @@ export default class EmailAdapterAwsSes implements EmailAdapter {
     ok?: boolean;
   }> {
     // send email with AWS SES this.options.providerOptions.AWS_SES
-    const ses = new SESClient({
+    this.ses ??= new SESClient({
       region: this.options.region,
       credentials: {
         accessKeyId: this.options.accessKeyId,
@@ -67,7 +68,8 @@ export default class EmailAdapterAwsSes implements EmailAdapter {
     });
 
     try {
-      const sRes = await ses.send(emailCommand);
+      await this.ses.send(emailCommand);
+      return { ok: true };
     } catch (e) {
       console.error("Error sending email", e);
       if (process.env.NODE_ENV === "development") {
